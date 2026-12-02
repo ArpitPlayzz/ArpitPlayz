@@ -1,32 +1,183 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <style>
-    body { background:#080812; color:#eee; font-family:sans-serif;
-           display:flex; flex-direction:column; align-items:center;
-           justify-content:center; min-height:100vh; margin:0; }
-    pre  { background:#1f2350; padding:24px; border-radius:24px;
-           max-width:90%; white-space:pre-wrap; word-break:break-all; }
-    button { background:linear-gradient(90deg,#ff5078,#ffb347);
-             border:0; border-radius:20px; padding:16px 40px;
-             font-size:18px; font-weight:bold; cursor:pointer; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your Script Is Ready | ArpitPlayzz</title>
+<style>
+  html, body { margin:0; height:100%; overflow:hidden; background:#050a1a; }
+  canvas#bg { position:fixed; inset:0; width:100%; height:100%; display:block; }
+
+  /* Ship silhouette bobbing on the waves */
+  #ship { position:fixed; left:8%; bottom:30%; width:clamp(110px,22vw,220px);
+          animation: bob 5s ease-in-out infinite; opacity:.9; pointer-events:none; }
+  @keyframes bob {
+    0%,100% { transform: translateY(0) rotate(-2deg); }
+    50%     { transform: translateY(10px) rotate(2deg); }
+  }
+
+  main { position:relative; z-index:2; min-height:100%; display:flex; flex-direction:column;
+         align-items:center; justify-content:center; padding:24px; box-sizing:border-box;
+         font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:#eaf2ff; }
+  h1 { font-size:clamp(22px,5vw,34px); margin:0 0 20px; text-shadow:0 2px 18px rgba(0,0,0,.7); }
+  pre { margin:0 0 26px; max-width:min(720px,92vw); box-sizing:border-box;
+        background:rgba(14,26,58,.72); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+        border:1px solid rgba(120,170,255,.25); border-radius:22px; padding:24px 26px;
+        font:15px/1.6 ui-monospace, Menlo, Consolas, monospace; white-space:pre-wrap; word-break:break-all;
+        box-shadow:0 10px 40px rgba(0,0,0,.5); }
+  button { background:rgba(10,20,52,.78); color:#eaf2ff; border:1px solid rgba(255,190,110,.55);
+           border-radius:18px; padding:15px 44px; font-size:18px; font-weight:600; letter-spacing:.3px;
+           cursor:pointer; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+           box-shadow:0 0 22px rgba(255,170,90,.25), inset 0 0 14px rgba(120,170,255,.12);
+           transition:transform .15s, box-shadow .2s, border-color .2s; }
+  button:hover { transform:translateY(-2px); border-color:rgba(255,210,140,.95);
+                 box-shadow:0 0 32px rgba(255,170,90,.45), inset 0 0 18px rgba(120,170,255,.18); }
+  button:active { transform:scale(.97); }
+  button:focus-visible { outline:3px solid #fff; outline-offset:3px; }
+
+  .sub { margin:-8px 0 22px; font-size:15px; color:#a9bbe0; text-align:center; max-width:min(560px,90vw); line-height:1.5; }
+  .note { margin:26px 0 0; padding:10px 18px; border-radius:14px; font-size:14px; color:#cfdcf7;
+          background:rgba(10,20,52,.6); border:1px solid rgba(120,170,255,.2); text-align:center; max-width:min(560px,90vw); }
+  footer { position:fixed; left:0; right:0; bottom:0; z-index:2; text-align:center; padding:14px 12px calc(14px + env(safe-area-inset-bottom,0px));
+           font:13px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:#9fb2d9; text-shadow:0 1px 8px rgba(0,0,0,.8); }
+  footer b { color:#fff; font-weight:600; }
+  footer a { color:#ffbe6e; text-decoration:none; }
+  footer a:hover { text-decoration:underline; }
+  @media (prefers-reduced-motion: reduce) { #ship { animation:none; } }
+</style>
 </head>
 <body>
-  <h2>Your Script is here!</h2>
-  <pre id="content">loadstring(game:HttpGet("https://pastefy.app/05yfMyk6/raw"))()</pre>
-  <button onclick="copyText()">Copy</button>
-  <h4>⏳ After executing, wait 5–10 minutes for it to load properly.</h4>
-  <h5>By youtube.com/@ArpitPlayzz</h5>
+<canvas id="bg"></canvas>
 
-  <script>
-    function copyText() {
-      const text = document.getElementById('content').innerText;
-      navigator.clipboard.writeText(text).then(() => {
-        alert('Copied!');
-      });
+<!-- Original pirate ship silhouette -->
+<svg id="ship" viewBox="0 0 200 160" aria-hidden="true">
+  <g fill="#03060f">
+    <rect x="98" y="10" width="4" height="100"/>
+    <path d="M102 16 L158 60 L102 92 Z"/>
+    <path d="M98 28 L48 66 L98 90 Z"/>
+    <path d="M20 108 H180 L158 140 H44 Z"/>
+    <path d="M20 108 L8 96 L28 104 Z"/>
+    <rect x="160" y="92" width="20" height="16"/>
+  </g>
+</svg>
+
+<main>
+  <h1>Your Script Is Ready</h1>
+  <p class="sub">Copy the loader below, paste it into your executor, and run it in-game.</p>
+  <pre id="content">loadstring(game:HttpGet("https://pastefy.app/05yfMyk6/raw"))()</pre>
+  <button id="copy" type="button">Copy Script</button>
+  <p class="note">⏳ After executing, please allow about 5 minutes for the script to load fully.</p>
+</main>
+
+<footer>
+  Created by <b>ArpitPlayzz</b> &nbsp;|&nbsp;
+  <a href="https://youtube.com/@arpitplayzz" target="_blank" rel="noopener noreferrer">YouTube: @arpitplayzz</a>
+</footer>
+
+<script>
+(function () {
+  const c = document.getElementById('bg'), ctx = c.getContext('2d');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let W, H, stars = [], orbs = [];
+  const hues = [350, 25, 45, 200, 280, 140];   // fruit-like glow colors
+
+  function resize() {
+    const d = Math.min(devicePixelRatio || 1, 2);
+    W = innerWidth; H = innerHeight;
+    c.width = W * d; c.height = H * d; ctx.setTransform(d,0,0,d,0,0);
+    stars = Array.from({length: Math.round(W*H/9000)}, () => ({
+      x: Math.random()*W, y: Math.random()*H*0.6, r: Math.random()*1.4+.3, p: Math.random()*6.28 }));
+    orbs = Array.from({length: Math.round(Math.max(10, W/70))}, () => newOrb(true));
+  }
+  function newOrb(init) {
+    return { x: Math.random()*W, y: init ? Math.random()*H : H + 20,
+             r: Math.random()*7+4, v: Math.random()*.35+.15, s: Math.random()*6.28,
+             h: hues[Math.floor(Math.random()*hues.length)] };
+  }
+
+  function island(x, base, w, h, col) {
+    ctx.fillStyle = col; ctx.beginPath();
+    ctx.moveTo(x - w/2, base);
+    ctx.lineTo(x - w*.28, base - h*.55);
+    ctx.lineTo(x - w*.08, base - h);
+    ctx.lineTo(x + w*.12, base - h*.7);
+    ctx.lineTo(x + w*.32, base - h*.5);
+    ctx.lineTo(x + w/2, base);
+    ctx.closePath(); ctx.fill();
+  }
+
+  function wave(t, y, amp, len, speed, color) {
+    ctx.fillStyle = color; ctx.beginPath(); ctx.moveTo(0, H);
+    for (let x = 0; x <= W; x += 8)
+      ctx.lineTo(x, y + Math.sin(x/len + t*speed)*amp + Math.sin(x/(len*.55) + t*speed*1.4)*amp*.4);
+    ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
+  }
+
+  function frame(ms) {
+    const t = ms/1000;
+    // night sky
+    const g = ctx.createLinearGradient(0,0,0,H);
+    g.addColorStop(0,'#04081a'); g.addColorStop(.55,'#101e4a'); g.addColorStop(1,'#2a2f6b');
+    ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
+
+    // stars
+    for (const s of stars) {
+      ctx.globalAlpha = .45 + .55*Math.sin(t*1.5 + s.p);
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.28); ctx.fill();
     }
-  </script>
+    ctx.globalAlpha = 1;
+
+    // moon with glow
+    const mx = W*.78, my = H*.18, mr = Math.min(W,H)*.07;
+    const mg = ctx.createRadialGradient(mx,my,mr*.5,mx,my,mr*4);
+    mg.addColorStop(0,'rgba(200,220,255,.35)'); mg.addColorStop(1,'rgba(200,220,255,0)');
+    ctx.fillStyle = mg; ctx.fillRect(mx-mr*4, my-mr*4, mr*8, mr*8);
+    ctx.fillStyle = '#e8f0ff'; ctx.beginPath(); ctx.arc(mx,my,mr,0,6.28); ctx.fill();
+
+    // distant islands
+    const horizon = H*.62;
+    island(W*.18, horizon, W*.28, H*.16, '#0b1536');
+    island(W*.52, horizon, W*.22, H*.11, '#0d1a40');
+    island(W*.86, horizon, W*.3,  H*.18, '#0a1330');
+
+    // glowing fruit orbs drifting upward
+    for (const o of orbs) {
+      o.y -= o.v * (reduce ? 0 : 1);
+      o.x += Math.sin(t + o.s) * .3 * (reduce ? 0 : 1);
+      if (o.y < -30) Object.assign(o, newOrb(false));
+      const og = ctx.createRadialGradient(o.x,o.y,0,o.x,o.y,o.r*4);
+      og.addColorStop(0, `hsla(${o.h},100%,70%,.9)`);
+      og.addColorStop(.3, `hsla(${o.h},100%,60%,.35)`);
+      og.addColorStop(1, `hsla(${o.h},100%,60%,0)`);
+      ctx.fillStyle = og; ctx.beginPath(); ctx.arc(o.x,o.y,o.r*4,0,6.28); ctx.fill();
+    }
+
+    // layered waves
+    const tt = reduce ? 0 : t;
+    wave(tt, horizon,      6, 90,  .6, 'rgba(20,40,100,.9)');
+    wave(tt, horizon+H*.07, 9, 130, .8, 'rgba(14,30,80,.95)');
+    wave(tt, horizon+H*.14, 12,170, 1.0,'rgba(9,20,60,1)');
+    wave(tt, horizon+H*.22, 16,220, 1.2,'rgba(5,12,38,1)');
+
+    if (!reduce) requestAnimationFrame(frame);
+  }
+
+  addEventListener('resize', resize);
+  resize(); requestAnimationFrame(frame);
+
+  // Copy button
+  const btn = document.getElementById('copy');
+  btn.addEventListener('click', async () => {
+    const text = document.getElementById('content').innerText;
+    try { await navigator.clipboard.writeText(text); btn.textContent = 'Copied ✓'; }
+    catch (e) {
+      const r = document.createRange(); r.selectNodeContents(document.getElementById('content'));
+      const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+      btn.textContent = 'Press copy on selected text';
+    }
+    setTimeout(() => btn.textContent = 'Copy Script', 1800);
+  });
+})();
+</script>
 </body>
 </html>
