@@ -8,7 +8,7 @@
   * { box-sizing: border-box; }
   html, body {
     margin: 0;
-    height: 100%;
+    min-height: 100%;
     overflow-x: hidden;
     background: #040814;
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -29,37 +29,79 @@
   .vignette {
     position: fixed;
     inset: 0;
-    background: radial-gradient(circle at center, rgba(6, 12, 28, 0.55) 0%, rgba(3, 6, 16, 0.88) 100%);
+    background: radial-gradient(circle at center, rgba(6, 12, 28, 0.52) 0%, rgba(3, 6, 16, 0.88) 100%);
     pointer-events: none;
     z-index: 1;
   }
 
-  /* Ship silhouette bobbing on the waves */
-  #ship {
+  /* Parallax wrapper & ship silhouette */
+  #ship-wrap {
     position: fixed;
     left: 6%;
-    bottom: 28%;
+    bottom: 27%;
     width: clamp(110px, 20vw, 210px);
-    animation: bob 5s ease-in-out infinite;
-    opacity: 0.75;
     pointer-events: none;
     z-index: 1;
+    transition: transform 0.25s ease-out;
+  }
+  #ship {
+    width: 100%;
+    animation: bob 5s ease-in-out infinite;
+    opacity: 0.78;
   }
   @keyframes bob {
     0%, 100% { transform: translateY(0) rotate(-2deg); }
     50%      { transform: translateY(10px) rotate(2deg); }
   }
 
+  /* Top Toast Notification */
+  .toast {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translate(-50%, -140%);
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 20px;
+    border-radius: 999px;
+    background: rgba(10, 24, 38, 0.92);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(52, 211, 153, 0.45);
+    color: #ecfdf5;
+    font-size: 14px;
+    font-weight: 600;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55), 0 0 20px rgba(16, 185, 129, 0.2);
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+    opacity: 0;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  .toast.show {
+    transform: translate(-50%, 0);
+    opacity: 1;
+  }
+  .toast svg {
+    width: 18px;
+    height: 18px;
+    stroke: #34d399;
+    stroke-width: 2.5;
+    fill: none;
+    flex-shrink: 0;
+  }
+
   /* Main full-screen container */
   main {
     position: relative;
     z-index: 2;
-    min-height: 100%;
+    min-height: 100vh;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 32px 20px 80px;
+    padding: 40px 20px 96px;
   }
 
   .container {
@@ -70,23 +112,41 @@
     align-items: center;
   }
 
+  /* Staggered Entrance Animations */
+  .reveal {
+    opacity: 0;
+    transform: translateY(16px);
+    animation: fadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  .d1 { animation-delay: 0.05s; }
+  .d2 { animation-delay: 0.12s; }
+  .d3 { animation-delay: 0.19s; }
+  .d4 { animation-delay: 0.26s; }
+  .d5 { animation-delay: 0.33s; }
+  .d6 { animation-delay: 0.40s; }
+  .d7 { animation-delay: 0.47s; }
+
+  @keyframes fadeUp {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
   /* Glowing Checkmark Badge */
   .badge {
-    width: 72px;
-    height: 72px;
+    width: 70px;
+    height: 70px;
     border-radius: 50%;
     background: rgba(16, 185, 129, 0.12);
     border: 2px solid rgba(52, 211, 153, 0.55);
     display: flex;
     align-items: center;
     justify-content: center;
-    margin-bottom: 18px;
+    margin-bottom: 16px;
     box-shadow: 0 0 28px rgba(16, 185, 129, 0.25), inset 0 0 14px rgba(16, 185, 129, 0.15);
     animation: pulseBadge 3s ease-in-out infinite;
   }
   .badge svg {
-    width: 34px;
-    height: 34px;
+    width: 32px;
+    height: 32px;
     stroke: #34d399;
     stroke-width: 2.6;
     fill: none;
@@ -98,11 +158,39 @@
     50%      { box-shadow: 0 0 38px rgba(52, 211, 153, 0.45); }
   }
 
+  /* Live Status Pill */
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    margin-bottom: 12px;
+    border-radius: 999px;
+    background: rgba(16, 185, 129, 0.1);
+    border: 1px solid rgba(52, 211, 153, 0.3);
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #6ee7b7;
+    letter-spacing: 0.2px;
+  }
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #34d399;
+    box-shadow: 0 0 8px #34d399;
+    animation: pingDot 2s infinite;
+  }
+  @keyframes pingDot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50%      { opacity: 0.45; transform: scale(0.85); }
+  }
+
   /* Title & Subtitle */
   h1 {
     font-size: clamp(28px, 5vw, 40px);
     font-weight: 800;
-    margin: 0 0 8px;
+    margin: 0 0 6px;
     letter-spacing: -0.5px;
     text-align: center;
     color: #ffffff;
@@ -110,13 +198,13 @@
   }
 
   .sub {
-    margin: 0 0 26px;
+    margin: 0 0 22px;
     font-size: 15px;
     color: #93a8ce;
     text-align: center;
   }
 
-  /* Info Warning Card (like "Before using this script") */
+  /* Info Warning Card */
   .info-card {
     width: 100%;
     background: rgba(13, 21, 42, 0.78);
@@ -124,12 +212,12 @@
     -webkit-backdrop-filter: blur(12px);
     border: 1px solid rgba(99, 132, 210, 0.22);
     border-radius: 14px;
-    padding: 16px 20px;
-    margin-bottom: 18px;
+    padding: 15px 20px;
+    margin-bottom: 16px;
     box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
   }
   .info-card h2 {
-    margin: 0 0 6px;
+    margin: 0 0 5px;
     font-size: 14px;
     font-weight: 700;
     color: #f1f5ff;
@@ -150,16 +238,21 @@
     border: 1px solid rgba(99, 132, 210, 0.28);
     border-radius: 14px;
     overflow: hidden;
-    margin-bottom: 20px;
+    margin-bottom: 18px;
     box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55);
   }
   .code-header {
     display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 12px 16px;
+    justify-content: space-between;
+    padding: 11px 16px;
     background: rgba(15, 23, 46, 0.85);
     border-bottom: 1px solid rgba(99, 132, 210, 0.16);
+  }
+  .code-dots {
+    display: flex;
+    align-items: center;
+    gap: 8px;
   }
   .dot {
     width: 11px;
@@ -174,6 +267,14 @@
     font: 13px ui-monospace, Menlo, Consolas, monospace;
     color: #8ea2c8;
   }
+  .lang-tag {
+    font: 11px ui-monospace, Menlo, Consolas, monospace;
+    color: #60a5fa;
+    background: rgba(59, 130, 246, 0.14);
+    border: 1px solid rgba(59, 130, 246, 0.25);
+    padding: 2px 8px;
+    border-radius: 6px;
+  }
 
   pre {
     margin: 0;
@@ -185,7 +286,13 @@
     user-select: all;
   }
 
-  /* Full-width Animated Color-Changing Copy Button */
+  /* Lua Syntax Highlighting */
+  .tok-fn  { color: #60a5fa; font-weight: 600; }
+  .tok-obj { color: #fbbf24; }
+  .tok-str { color: #34d399; }
+  .tok-pun { color: #94a3b8; }
+
+  /* Full-width Animated Color-Changing Copy Button + Shine Sweep */
   button#copy {
     width: 100%;
     border: none;
@@ -203,6 +310,25 @@
     animation: gradientShift 5s ease infinite;
     box-shadow: 0 6px 26px rgba(37, 99, 235, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.25);
     transition: transform 0.15s ease, box-shadow 0.25s ease, background 0.3s ease;
+  }
+
+  /* Diagonal Glass Shine Sweep */
+  button#copy::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -120%;
+    width: 60%;
+    height: 100%;
+    background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.32), transparent);
+    transform: skewX(-22deg);
+    animation: shineSweep 4.2s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  @keyframes shineSweep {
+    0%, 65% { left: -120%; }
+    100%    { left: 160%; }
   }
 
   @keyframes gradientShift {
@@ -223,17 +349,46 @@
     outline-offset: 3px;
   }
 
-  /* Green "Copied" State matching the video */
+  /* Green "Copied" State */
   button#copy.copied {
     animation: none;
     background: linear-gradient(135deg, #10b981, #059669);
     box-shadow: 0 8px 30px rgba(16, 185, 129, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.3);
   }
+  button#copy.copied::after {
+    animation: none;
+    opacity: 0;
+  }
+
+  /* Executor Compatibility Pills */
+  .executors {
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 16px;
+  }
+  .exec-label {
+    font-size: 12px;
+    color: #7c93bd;
+    margin-right: 4px;
+  }
+  .exec-pill {
+    font-size: 12px;
+    font-weight: 600;
+    color: #b7c8e8;
+    background: rgba(15, 25, 52, 0.72);
+    border: 1px solid rgba(99, 132, 210, 0.22);
+    padding: 4px 11px;
+    border-radius: 999px;
+  }
 
   /* Loading time note */
   .note {
     width: 100%;
-    margin: 18px 0 0;
+    margin: 16px 0 0;
     padding: 13px 18px;
     border-radius: 12px;
     font-size: 13.5px;
@@ -243,25 +398,97 @@
     text-align: center;
   }
 
-  /* Footer */
+  /* Collapsible How to Use Accordion */
+  details.guide {
+    width: 100%;
+    margin-top: 12px;
+    background: rgba(13, 21, 42, 0.6);
+    border: 1px solid rgba(99, 132, 210, 0.2);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  details.guide summary {
+    padding: 13px 18px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #cbd8f2;
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    user-select: none;
+  }
+  details.guide summary::-webkit-details-marker { display: none; }
+  details.guide summary::after {
+    content: "+";
+    font-size: 18px;
+    color: #60a5fa;
+    transition: transform 0.2s ease;
+  }
+  details.guide[open] summary::after {
+    transform: rotate(45deg);
+  }
+  details.guide ol {
+    margin: 0;
+    padding: 0 20px 16px 38px;
+    font-size: 13.5px;
+    line-height: 1.65;
+    color: #93a8ce;
+    border-top: 1px solid rgba(99, 132, 210, 0.12);
+    padding-top: 12px;
+  }
+  details.guide li + li { margin-top: 4px; }
+
+  /* Footer with YouTube Pill */
   footer {
     position: fixed;
     left: 0;
     right: 0;
     bottom: 0;
     z-index: 3;
-    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
     padding: 14px 12px calc(14px + env(safe-area-inset-bottom, 0px));
     font-size: 13px;
     color: #8ea2c8;
-    background: linear-gradient(to top, rgba(4, 8, 20, 0.92), transparent);
+    background: linear-gradient(to top, rgba(4, 8, 20, 0.95) 60%, transparent);
   }
   footer b { color: #ffffff; font-weight: 600; }
-  footer a { color: #60a5fa; text-decoration: none; font-weight: 500; }
-  footer a:hover { text-decoration: underline; }
+  .yt-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 13px;
+    border-radius: 999px;
+    background: rgba(239, 68, 68, 0.14);
+    border: 1px solid rgba(239, 68, 68, 0.38);
+    color: #fca5a5;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 12.5px;
+    transition: background 0.2s, transform 0.15s, border-color 0.2s;
+  }
+  .yt-pill:hover {
+    background: rgba(239, 68, 68, 0.25);
+    border-color: rgba(248, 113, 113, 0.7);
+    color: #ffffff;
+    transform: translateY(-1px);
+  }
+  .yt-icon {
+    width: 15px;
+    height: 15px;
+    fill: #ef4444;
+  }
 
   @media (prefers-reduced-motion: reduce) {
-    #ship, .badge, button#copy { animation: none; }
+    #ship, .badge, .status-dot, button#copy, button#copy::after, .reveal {
+      animation: none !important;
+      opacity: 1 !important;
+      transform: none !important;
+    }
   }
 </style>
 </head>
@@ -269,64 +496,110 @@
 <canvas id="bg"></canvas>
 <div class="vignette"></div>
 
-<!-- Original pirate ship silhouette -->
-<svg id="ship" viewBox="0 0 200 160" aria-hidden="true">
-  <g fill="#03060f">
-    <rect x="98" y="10" width="4" height="100"/>
-    <path d="M102 16 L158 60 L102 92 Z"/>
-    <path d="M98 28 L48 66 L98 90 Z"/>
-    <path d="M20 108 H180 L158 140 H44 Z"/>
-    <path d="M20 108 L8 96 L28 104 Z"/>
-    <rect x="160" y="92" width="20" height="16"/>
-  </g>
-</svg>
+<!-- Top Toast Notification -->
+<div id="toast" class="toast" role="status" aria-live="polite">
+  <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+  <span>Copied to clipboard! Paste in your executor.</span>
+</div>
+
+<!-- Parallax Pirate Ship Silhouette -->
+<div id="ship-wrap" aria-hidden="true">
+  <svg id="ship" viewBox="0 0 200 160">
+    <g fill="#03060f">
+      <rect x="98" y="10" width="4" height="100"/>
+      <path d="M102 16 L158 60 L102 92 Z"/>
+      <path d="M98 28 L48 66 L98 90 Z"/>
+      <path d="M20 108 H180 L158 140 H44 Z"/>
+      <path d="M20 108 L8 96 L28 104 Z"/>
+      <rect x="160" y="92" width="20" height="16"/>
+    </g>
+  </svg>
+</div>
 
 <main>
   <div class="container">
     <!-- Glowing Checkmark Circle -->
-    <div class="badge" aria-hidden="true">
+    <div class="badge reveal d1" aria-hidden="true">
       <svg viewBox="0 0 24 24">
         <polyline points="20 6 9 17 4 12"></polyline>
       </svg>
     </div>
 
-    <h1>Script unlocked!</h1>
-    <p class="sub"> By ArpitPlayzz &mdash; Ready for execution</p>
+    <!-- Live Status Pill -->
+    <div class="status-pill reveal d2">
+      <span class="status-dot"></span>
+      <span>Status: Working &amp; Updated</span>
+    </div>
+
+    <h1 class="reveal d2">Script unlocked!</h1>
+    <p class="sub reveal d3">ArpitPlayzz Loader &mdash; Ready for execution</p>
 
     <!-- Info Box -->
-    <div class="info-card">
+    <div class="info-card reveal d4">
       <h2>Before using this script</h2>
       <p>Copy the loader below, paste it into your executor, and run it in-game. Only execute scripts in places where you have permission.</p>
     </div>
 
-    <!-- Terminal Code Box -->
-    <div class="code-window">
+    <!-- Terminal Code Box with Lua Syntax Highlighting -->
+    <div class="code-window reveal d5">
       <div class="code-header">
-        <span class="dot red"></span>
-        <span class="dot yellow"></span>
-        <span class="dot green"></span>
-        <span class="filename">script.lua</span>
+        <div class="code-dots">
+          <span class="dot red"></span>
+          <span class="dot yellow"></span>
+          <span class="dot green"></span>
+          <span class="filename">script.lua</span>
+        </div>
+        <span class="lang-tag">LUA</span>
       </div>
-      <pre id="content">loadstring(game:HttpGet("https://pastefy.app/05yfMyk6/raw"))()</pre>
+      <pre id="content"><span class="tok-fn">loadstring</span><span class="tok-pun">(</span><span class="tok-obj">game</span><span class="tok-pun">:</span><span class="tok-fn">HttpGet</span><span class="tok-pun">(</span><span class="tok-str">"https://pastefy.app/05yfMyk6/raw"</span><span class="tok-pun">))()</span></pre>
     </div>
 
     <!-- Animated Color-Shifting Copy Button -->
-    <button id="copy" type="button">Copy script</button>
+    <button id="copy" class="reveal d6" type="button">Copy script</button>
 
-    <p class="note">⏳ After executing, please allow about 5 minutes for the script to load fully.</p>
+    <!-- Executor Compatibility Badges -->
+    <div class="executors reveal d6" aria-label="Supported executors">
+      <span class="exec-label">Works on:</span>
+      <span class="exec-pill">Delta</span>
+      <span class="exec-pill">Real</span>
+      <span class="exec-pill">Volt</span>
+      <span class="exec-pill">Solara</span>
+      <span class="exec-pill">Wave</span>
+      <span class="exec-pill">Many More..</span>
+    </div>
+
+    <!-- Loading Time Note -->
+    <p class="note reveal d7">⏳ After executing, please allow about 5 minutes for the script to load fully.</p>
+
+    <!-- Collapsible How to Use Guide -->
+    <details class="guide reveal d7">
+      <summary>How to use this script (3 quick steps)</summary>
+      <ol>
+        <li>Click the <b>Copy script</b> button above to copy the Lua loader.</li>
+        <li>Launch Roblox, join the game, and open your preferred script executor.</li>
+        <li>Paste the code into the executor window, press <b>Execute</b>, and wait ~5 minutes for the UI to load.</li>
+      </ol>
+    </details>
   </div>
 </main>
 
 <footer>
-  Created by <b>ArpitPlayzz</b> &nbsp;|&nbsp;
-  <a href="https://youtube.com/@arpitplayzz" target="_blank" rel="noopener noreferrer">YouTube: @arpitplayzz</a>
+  <span>Created by <b>ArpitPlayzz</b></span>
+  <a class="yt-pill" href="https://youtube.com/@arpitplayzz" target="_blank" rel="noopener noreferrer">
+    <svg class="yt-icon" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.4 31.4 0 0 0 24 12a31.4 31.4 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/>
+    </svg>
+    <span>@arpitplayzz</span>
+  </a>
 </footer>
 
 <script>
 (function () {
   const c = document.getElementById('bg'), ctx = c.getContext('2d');
+  const shipWrap = document.getElementById('ship-wrap');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let W, H, stars = [], orbs = [];
+  let W, H, stars = [], orbs = [], shootingStar = null, nextStarTime = 3;
+  let px = 0, py = 0, tx = 0, ty = 0; // Mouse parallax state
   const hues = [350, 25, 45, 200, 280, 140];
 
   function resize() {
@@ -341,6 +614,14 @@
     return { x: Math.random()*W, y: init ? Math.random()*H : H + 20,
              r: Math.random()*7+4, v: Math.random()*.35+.15, s: Math.random()*6.28,
              h: hues[Math.floor(Math.random()*hues.length)] };
+  }
+
+  // Subtle mouse parallax
+  if (!reduce) {
+    addEventListener('mousemove', (e) => {
+      tx = (e.clientX / W - 0.5) * 2;
+      ty = (e.clientY / H - 0.5) * 2;
+    }, { passive: true });
   }
 
   function island(x, base, w, h, col) {
@@ -363,74 +644,58 @@
 
   function frame(ms) {
     const t = ms/1000;
+    px += (tx - px) * 0.05;
+    py += (ty - py) * 0.05;
+    if (shipWrap && !reduce) {
+      shipWrap.style.transform = `translate3d(${px * -14}px, ${py * -8}px, 0)`;
+    }
+
+    // Night sky
     const g = ctx.createLinearGradient(0,0,0,H);
     g.addColorStop(0,'#04081a'); g.addColorStop(.55,'#101e4a'); g.addColorStop(1,'#2a2f6b');
     ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
 
+    // Stars
     for (const s of stars) {
       ctx.globalAlpha = .45 + .55*Math.sin(t*1.5 + s.p);
-      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.28); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(s.x - px*4, s.y - py*3, s.r, 0, 6.28); ctx.fill();
     }
     ctx.globalAlpha = 1;
 
-    const mx = W*.78, my = H*.18, mr = Math.min(W,H)*.07;
-    const mg = ctx.createRadialGradient(mx,my,mr*.5,mx,my,mr*4);
-    mg.addColorStop(0,'rgba(200,220,255,.35)'); mg.addColorStop(1,'rgba(200,220,255,0)');
-    ctx.fillStyle = mg; ctx.fillRect(mx-mr*4, my-mr*4, mr*8, mr*8);
-    ctx.fillStyle = '#e8f0ff'; ctx.beginPath(); ctx.arc(mx,my,mr,0,6.28); ctx.fill();
-
-    const horizon = H*.62;
-    island(W*.18, horizon, W*.28, H*.16, '#0b1536');
-    island(W*.52, horizon, W*.22, H*.11, '#0d1a40');
-    island(W*.86, horizon, W*.3,  H*.18, '#0a1330');
-
-    for (const o of orbs) {
-      o.y -= o.v * (reduce ? 0 : 1);
-      o.x += Math.sin(t + o.s) * .3 * (reduce ? 0 : 1);
-      if (o.y < -30) Object.assign(o, newOrb(false));
-      const og = ctx.createRadialGradient(o.x,o.y,0,o.x,o.y,o.r*4);
-      og.addColorStop(0, `hsla(${o.h},100%,70%,.9)`);
-      og.addColorStop(.3, `hsla(${o.h},100%,60%,.35)`);
-      og.addColorStop(1, `hsla(${o.h},100%,60%,0)`);
-      ctx.fillStyle = og; ctx.beginPath(); ctx.arc(o.x,o.y,o.r*4,0,6.28); ctx.fill();
+    // Occasional Shooting Star
+    if (!reduce) {
+      if (!shootingStar && t > nextStarTime) {
+        shootingStar = {
+          x: Math.random() * W * 0.7 + W * 0.1,
+          y: Math.random() * H * 0.25 + 20,
+          vx: 420 + Math.random() * 180,
+          vy: 140 + Math.random() * 80,
+          life: 0,
+          maxLife: 0.65
+        };
+        nextStarTime = t + 6 + Math.random() * 7;
+      }
+      if (shootingStar) {
+        const dt = 0.016;
+        shootingStar.x += shootingStar.vx * dt;
+        shootingStar.y += shootingStar.vy * dt;
+        shootingStar.life += dt;
+        const alpha = Math.sin((shootingStar.life / shootingStar.maxLife) * Math.PI);
+        const grad = ctx.createLinearGradient(
+          shootingStar.x, shootingStar.y,
+          shootingStar.x - shootingStar.vx * 0.18, shootingStar.y - shootingStar.vy * 0.18
+        );
+        grad.addColorStop(0, `rgba(255, 255, 255, ${alpha})`);
+        grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(shootingStar.x, shootingStar.y);
+        ctx.lineTo(shootingStar.x - shootingStar.vx * 0.18, shootingStar.y - shootingStar.vy * 0.18);
+        ctx.stroke();
+        if (shootingStar.life >= shootingStar.maxLife) shootingStar = null;
+      }
     }
 
-    const tt = reduce ? 0 : t;
-    wave(tt, horizon,      6, 90,  .6, 'rgba(20,40,100,.9)');
-    wave(tt, horizon+H*.07, 9, 130, .8, 'rgba(14,30,80,.95)');
-    wave(tt, horizon+H*.14, 12,170, 1.0,'rgba(9,20,60,1)');
-    wave(tt, horizon+H*.22, 16,220, 1.2,'rgba(5,12,38,1)');
-
-    if (!reduce) requestAnimationFrame(frame);
-  }
-
-  addEventListener('resize', resize);
-  resize(); requestAnimationFrame(frame);
-
-  // Copy button with animated state transition
-  const btn = document.getElementById('copy');
-  let resetTimer;
-  btn.addEventListener('click', async () => {
-    const text = document.getElementById('content').innerText;
-    clearTimeout(resetTimer);
-    try {
-      await navigator.clipboard.writeText(text);
-      btn.textContent = 'Copied';
-      btn.classList.add('copied');
-    } catch (e) {
-      const r = document.createRange();
-      r.selectNodeContents(document.getElementById('content'));
-      const s = getSelection();
-      s.removeAllRanges();
-      s.addRange(r);
-      btn.textContent = 'Press copy on selected text';
-    }
-    resetTimer = setTimeout(() => {
-      btn.textContent = 'Copy script';
-      btn.classList.remove('copied');
-    }, 2000);
-  });
-})();
-</script>
-</body>
-</html>
+    // Moon with glow & parallax
+    const mx = W*.78 - px
