@@ -5,49 +5,269 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ArpitPlayzz Scripts</title>
 <style>
-  html, body { margin:0; height:100%; overflow:hidden; background:#050a1a; }
-  canvas#bg { position:fixed; inset:0; width:100%; height:100%; display:block; }
-
-  /* Ship silhouette bobbing on the waves */
-  #ship { position:fixed; left:8%; bottom:30%; width:clamp(110px,22vw,220px);
-          animation: bob 5s ease-in-out infinite; opacity:.9; pointer-events:none; }
-  @keyframes bob {
-    0%,100% { transform: translateY(0) rotate(-2deg); }
-    50%     { transform: translateY(10px) rotate(2deg); }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    height: 100%;
+    overflow-x: hidden;
+    background: #040814;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: #eaf2ff;
   }
 
-  main { position:relative; z-index:2; min-height:100%; display:flex; flex-direction:column;
-         align-items:center; justify-content:center; padding:24px; box-sizing:border-box;
-         font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:#eaf2ff; }
-  h1 { font-size:clamp(22px,5vw,34px); margin:0 0 20px; text-shadow:0 2px 18px rgba(0,0,0,.7); }
-  pre { margin:0 0 26px; max-width:min(720px,92vw); box-sizing:border-box;
-        background:rgba(14,26,58,.72); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
-        border:1px solid rgba(120,170,255,.25); border-radius:22px; padding:24px 26px;
-        font:15px/1.6 ui-monospace, Menlo, Consolas, monospace; white-space:pre-wrap; word-break:break-all;
-        box-shadow:0 10px 40px rgba(0,0,0,.5); }
-  button { background:rgba(10,20,52,.78); color:#eaf2ff; border:1px solid rgba(255,190,110,.55);
-           border-radius:18px; padding:15px 44px; font-size:18px; font-weight:600; letter-spacing:.3px;
-           cursor:pointer; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
-           box-shadow:0 0 22px rgba(255,170,90,.25), inset 0 0 14px rgba(120,170,255,.12);
-           transition:transform .15s, box-shadow .2s, border-color .2s; }
-  button:hover { transform:translateY(-2px); border-color:rgba(255,210,140,.95);
-                 box-shadow:0 0 32px rgba(255,170,90,.45), inset 0 0 18px rgba(120,170,255,.18); }
-  button:active { transform:scale(.97); }
-  button:focus-visible { outline:3px solid #fff; outline-offset:3px; }
+  /* Animated ocean canvas */
+  canvas#bg {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    z-index: 0;
+  }
 
-  .sub { margin:-8px 0 22px; font-size:15px; color:#a9bbe0; text-align:center; max-width:min(560px,90vw); line-height:1.5; }
-  .note { margin:26px 0 0; padding:10px 18px; border-radius:14px; font-size:14px; color:#cfdcf7;
-          background:rgba(10,20,52,.6); border:1px solid rgba(120,170,255,.2); text-align:center; max-width:min(560px,90vw); }
-  footer { position:fixed; left:0; right:0; bottom:0; z-index:2; text-align:center; padding:14px 12px calc(14px + env(safe-area-inset-bottom,0px));
-           font:13px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:#9fb2d9; text-shadow:0 1px 8px rgba(0,0,0,.8); }
-  footer b { color:#fff; font-weight:600; }
-  footer a { color:#ffbe6e; text-decoration:none; }
-  footer a:hover { text-decoration:underline; }
-  @media (prefers-reduced-motion: reduce) { #ship { animation:none; } }
+  /* Dark radial vignette so the full-screen UI pops cleanly */
+  .vignette {
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(circle at center, rgba(6, 12, 28, 0.55) 0%, rgba(3, 6, 16, 0.88) 100%);
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* Ship silhouette bobbing on the waves */
+  #ship {
+    position: fixed;
+    left: 6%;
+    bottom: 28%;
+    width: clamp(110px, 20vw, 210px);
+    animation: bob 5s ease-in-out infinite;
+    opacity: 0.75;
+    pointer-events: none;
+    z-index: 1;
+  }
+  @keyframes bob {
+    0%, 100% { transform: translateY(0) rotate(-2deg); }
+    50%      { transform: translateY(10px) rotate(2deg); }
+  }
+
+  /* Main full-screen container */
+  main {
+    position: relative;
+    z-index: 2;
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 20px 80px;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 680px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* Glowing Checkmark Badge */
+  .badge {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: rgba(16, 185, 129, 0.12);
+    border: 2px solid rgba(52, 211, 153, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 18px;
+    box-shadow: 0 0 28px rgba(16, 185, 129, 0.25), inset 0 0 14px rgba(16, 185, 129, 0.15);
+    animation: pulseBadge 3s ease-in-out infinite;
+  }
+  .badge svg {
+    width: 34px;
+    height: 34px;
+    stroke: #34d399;
+    stroke-width: 2.6;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  @keyframes pulseBadge {
+    0%, 100% { box-shadow: 0 0 24px rgba(16, 185, 129, 0.25); }
+    50%      { box-shadow: 0 0 38px rgba(52, 211, 153, 0.45); }
+  }
+
+  /* Title & Subtitle */
+  h1 {
+    font-size: clamp(28px, 5vw, 40px);
+    font-weight: 800;
+    margin: 0 0 8px;
+    letter-spacing: -0.5px;
+    text-align: center;
+    color: #ffffff;
+    text-shadow: 0 4px 24px rgba(0, 0, 0, 0.65);
+  }
+
+  .sub {
+    margin: 0 0 26px;
+    font-size: 15px;
+    color: #93a8ce;
+    text-align: center;
+  }
+
+  /* Info Warning Card (like "Before using this script") */
+  .info-card {
+    width: 100%;
+    background: rgba(13, 21, 42, 0.78);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(99, 132, 210, 0.22);
+    border-radius: 14px;
+    padding: 16px 20px;
+    margin-bottom: 18px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
+  }
+  .info-card h2 {
+    margin: 0 0 6px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #f1f5ff;
+  }
+  .info-card p {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: #8ea2c8;
+  }
+
+  /* macOS-style Terminal Code Window */
+  .code-window {
+    width: 100%;
+    background: rgba(8, 13, 28, 0.88);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(99, 132, 210, 0.28);
+    border-radius: 14px;
+    overflow: hidden;
+    margin-bottom: 20px;
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55);
+  }
+  .code-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 16px;
+    background: rgba(15, 23, 46, 0.85);
+    border-bottom: 1px solid rgba(99, 132, 210, 0.16);
+  }
+  .dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+  }
+  .dot.red    { background: #ff5f56; }
+  .dot.yellow { background: #ffbd2e; }
+  .dot.green  { background: #27c93f; }
+  .filename {
+    margin-left: 6px;
+    font: 13px ui-monospace, Menlo, Consolas, monospace;
+    color: #8ea2c8;
+  }
+
+  pre {
+    margin: 0;
+    padding: 20px;
+    font: 14.5px/1.65 ui-monospace, Menlo, Consolas, monospace;
+    color: #e2ecff;
+    white-space: pre-wrap;
+    word-break: break-all;
+    user-select: all;
+  }
+
+  /* Full-width Animated Color-Changing Copy Button */
+  button#copy {
+    width: 100%;
+    border: none;
+    border-radius: 14px;
+    padding: 17px 28px;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    color: #ffffff;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(90deg, #1d63ed, #3b82f6, #6366f1, #0ea5e9, #1d63ed);
+    background-size: 300% 100%;
+    animation: gradientShift 5s ease infinite;
+    box-shadow: 0 6px 26px rgba(37, 99, 235, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    transition: transform 0.15s ease, box-shadow 0.25s ease, background 0.3s ease;
+  }
+
+  @keyframes gradientShift {
+    0%   { background-position: 0% 50%; }
+    50%  { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  button#copy:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 34px rgba(59, 130, 246, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  }
+  button#copy:active {
+    transform: scale(0.985);
+  }
+  button#copy:focus-visible {
+    outline: 3px solid #93c5fd;
+    outline-offset: 3px;
+  }
+
+  /* Green "Copied" State matching the video */
+  button#copy.copied {
+    animation: none;
+    background: linear-gradient(135deg, #10b981, #059669);
+    box-shadow: 0 8px 30px rgba(16, 185, 129, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  }
+
+  /* Loading time note */
+  .note {
+    width: 100%;
+    margin: 18px 0 0;
+    padding: 13px 18px;
+    border-radius: 12px;
+    font-size: 13.5px;
+    color: #b8c9e8;
+    background: rgba(13, 21, 42, 0.65);
+    border: 1px solid rgba(99, 132, 210, 0.2);
+    text-align: center;
+  }
+
+  /* Footer */
+  footer {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 3;
+    text-align: center;
+    padding: 14px 12px calc(14px + env(safe-area-inset-bottom, 0px));
+    font-size: 13px;
+    color: #8ea2c8;
+    background: linear-gradient(to top, rgba(4, 8, 20, 0.92), transparent);
+  }
+  footer b { color: #ffffff; font-weight: 600; }
+  footer a { color: #60a5fa; text-decoration: none; font-weight: 500; }
+  footer a:hover { text-decoration: underline; }
+
+  @media (prefers-reduced-motion: reduce) {
+    #ship, .badge, button#copy { animation: none; }
+  }
 </style>
 </head>
 <body>
 <canvas id="bg"></canvas>
+<div class="vignette"></div>
 
 <!-- Original pirate ship silhouette -->
 <svg id="ship" viewBox="0 0 200 160" aria-hidden="true">
@@ -62,11 +282,39 @@
 </svg>
 
 <main>
-  <h1>Your Script Is Ready</h1>
-  <p class="sub">Copy the loader below, paste it into your executor, and run it in-game.</p>
-  <pre id="content">loadstring(game:HttpGet("https://pastefy.app/05yfMyk6/raw"))()</pre>
-  <button id="copy" type="button">Copy Script</button>
-  <p class="note">⏳ After executing, please allow about 5 minutes for the script to load fully.</p>
+  <div class="container">
+    <!-- Glowing Checkmark Circle -->
+    <div class="badge" aria-hidden="true">
+      <svg viewBox="0 0 24 24">
+        <polyline points="20 6 9 17 4 12"></polyline>
+      </svg>
+    </div>
+
+    <h1>Script unlocked!</h1>
+    <p class="sub">ArpitPlayzz Loader &mdash; Ready for execution</p>
+
+    <!-- Info Box -->
+    <div class="info-card">
+      <h2>Before using this script</h2>
+      <p>Copy the loader below, paste it into your executor, and run it in-game. Only execute scripts in places where you have permission.</p>
+    </div>
+
+    <!-- Terminal Code Box -->
+    <div class="code-window">
+      <div class="code-header">
+        <span class="dot red"></span>
+        <span class="dot yellow"></span>
+        <span class="dot green"></span>
+        <span class="filename">script.lua</span>
+      </div>
+      <pre id="content">loadstring(game:HttpGet("https://pastefy.app/05yfMyk6/raw"))()</pre>
+    </div>
+
+    <!-- Animated Color-Shifting Copy Button -->
+    <button id="copy" type="button">Copy script</button>
+
+    <p class="note">⏳ After executing, please allow about 5 minutes for the script to load fully.</p>
+  </div>
 </main>
 
 <footer>
@@ -79,7 +327,7 @@
   const c = document.getElementById('bg'), ctx = c.getContext('2d');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let W, H, stars = [], orbs = [];
-  const hues = [350, 25, 45, 200, 280, 140];   // fruit-like glow colors
+  const hues = [350, 25, 45, 200, 280, 140];
 
   function resize() {
     const d = Math.min(devicePixelRatio || 1, 2);
@@ -115,32 +363,27 @@
 
   function frame(ms) {
     const t = ms/1000;
-    // night sky
     const g = ctx.createLinearGradient(0,0,0,H);
     g.addColorStop(0,'#04081a'); g.addColorStop(.55,'#101e4a'); g.addColorStop(1,'#2a2f6b');
     ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
 
-    // stars
     for (const s of stars) {
       ctx.globalAlpha = .45 + .55*Math.sin(t*1.5 + s.p);
       ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.28); ctx.fill();
     }
     ctx.globalAlpha = 1;
 
-    // moon with glow
     const mx = W*.78, my = H*.18, mr = Math.min(W,H)*.07;
     const mg = ctx.createRadialGradient(mx,my,mr*.5,mx,my,mr*4);
     mg.addColorStop(0,'rgba(200,220,255,.35)'); mg.addColorStop(1,'rgba(200,220,255,0)');
     ctx.fillStyle = mg; ctx.fillRect(mx-mr*4, my-mr*4, mr*8, mr*8);
     ctx.fillStyle = '#e8f0ff'; ctx.beginPath(); ctx.arc(mx,my,mr,0,6.28); ctx.fill();
 
-    // distant islands
     const horizon = H*.62;
     island(W*.18, horizon, W*.28, H*.16, '#0b1536');
     island(W*.52, horizon, W*.22, H*.11, '#0d1a40');
     island(W*.86, horizon, W*.3,  H*.18, '#0a1330');
 
-    // glowing fruit orbs drifting upward
     for (const o of orbs) {
       o.y -= o.v * (reduce ? 0 : 1);
       o.x += Math.sin(t + o.s) * .3 * (reduce ? 0 : 1);
@@ -152,7 +395,6 @@
       ctx.fillStyle = og; ctx.beginPath(); ctx.arc(o.x,o.y,o.r*4,0,6.28); ctx.fill();
     }
 
-    // layered waves
     const tt = reduce ? 0 : t;
     wave(tt, horizon,      6, 90,  .6, 'rgba(20,40,100,.9)');
     wave(tt, horizon+H*.07, 9, 130, .8, 'rgba(14,30,80,.95)');
@@ -165,17 +407,28 @@
   addEventListener('resize', resize);
   resize(); requestAnimationFrame(frame);
 
-  // Copy button
+  // Copy button with animated state transition
   const btn = document.getElementById('copy');
+  let resetTimer;
   btn.addEventListener('click', async () => {
     const text = document.getElementById('content').innerText;
-    try { await navigator.clipboard.writeText(text); btn.textContent = 'Copied ✓'; }
-    catch (e) {
-      const r = document.createRange(); r.selectNodeContents(document.getElementById('content'));
-      const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+    clearTimeout(resetTimer);
+    try {
+      await navigator.clipboard.writeText(text);
+      btn.textContent = 'Copied';
+      btn.classList.add('copied');
+    } catch (e) {
+      const r = document.createRange();
+      r.selectNodeContents(document.getElementById('content'));
+      const s = getSelection();
+      s.removeAllRanges();
+      s.addRange(r);
       btn.textContent = 'Press copy on selected text';
     }
-    setTimeout(() => btn.textContent = 'Copy Script', 1800);
+    resetTimer = setTimeout(() => {
+      btn.textContent = 'Copy script';
+      btn.classList.remove('copied');
+    }, 2000);
   });
 })();
 </script>
